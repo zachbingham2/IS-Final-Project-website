@@ -1,0 +1,32 @@
+/* My customizations on top of the Start Bootstrap Resume theme */
+.profile-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 10rem;
+  height: 10rem;
+  border: 0.5rem solid rgba(255, 255, 255, 0.2);
+  background-color: #ffffff;
+  color: #002e5d;
+  font-family: "Saira Extra Condensed", sans-serif;
+  font-size: 4.5rem;
+  font-weight: 700;
+}
+.nav-divider { border-top: 1px solid rgba(255, 255, 255, 0.35); margin-top: 0.5rem; padding-top: 0.5rem; }
+.course-card, .interest-card {
+  height: 100%;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid #dee2e6;
+  border-left: 4px solid #002e5d;
+  border-radius: 0.5rem;
+  background-color: #f8f9fa;
+}
+.interest-card { border-left-width: 1px; border-top: 4px solid #002e5d; }
+.course-card h3, .interest-card h3 { font-family: "Muli", sans-serif; text-transform: none; font-weight: 800; color: #343a40; }
+.resume-bullets { padding-left: 1.2rem; margin-bottom: 0; }
+.placeholder-text { color: #9a5b00; background-color: #fff4d6; padding: 0 0.3rem; border-radius: 0.25rem; font-style: italic; text-transform: none; font-size: 0.95em; letter-spacing: 0; font-family: "Muli", sans-serif; font-weight: 400; }
+.site-footer { padding: 1.5rem 1rem; border-top: 1px solid #dee2e6; color: #6c757d; font-size: 0.9rem; }
+@media (min-width: 992px) { .site-footer { padding-left: 3rem; } }
+/* Theme buttons were designed for orange; make text readable on navy */
+.btn-primary { --bs-btn-color: #fff; --bs-btn-hover-color: #fff; --bs-btn-active-color: #fff; --bs-btn-bg: #002e5d; --bs-btn-border-color: #002e5d; --bs-btn-hover-bg: #0a4a8a; --bs-btn-hover-border-color: #0a4a8a; --bs-btn-active-bg: #002448; }
+.btn-outline-primary { --bs-btn-color: #002e5d; --bs-btn-border-color: #002e5d; --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #002e5d; --bs-btn-hover-border-color: #002e5d; --bs-btn-active-bg: #002448; --bs-btn-active-color: #fff; }

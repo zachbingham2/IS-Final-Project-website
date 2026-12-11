@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vault Master - Pole Vault Timing Game</title>
+<link rel="icon" type="image/x-icon" href="assets/img/favicon.ico">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(180deg, #0b2545 0%, #13315c 100%);
+    color: #f1f5f9;
+    min-height: 100vh;
+  }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    padding: 14px 24px; background: rgba(0,0,0,0.25);
+  }
+  header h1 { margin: 0; font-size: 1.6em; letter-spacing: 1px; }
+  header h1 span { color: #f5a623; }
+  header nav a { color: #ffd27a; margin-left: 18px; text-decoration: none; }
+  header nav a:hover { text-decoration: underline; }
+  .wrap { max-width: 1180px; margin: 18px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 290px; gap: 18px; }
+  .stage { align-self: start; background: #0e1f38; border-radius: 12px; padding: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
+  canvas { width: 100%; height: auto; display: block; border-radius: 8px; background: #87b9e6; touch-action: manipulation; cursor: pointer; }
+  .meter-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+  .meter-label { width: 70px; font-weight: bold; color: #ffd27a; letter-spacing: 1px; }
+  .meter { position: relative; flex: 1; height: 28px; border-radius: 14px; overflow: hidden; background: #24364f; border: 2px solid #3d5a80; }
+  .zone { position: absolute; top: 0; bottom: 0; }
+  .needle { position: absolute; top: -2px; bottom: -2px; width: 4px; margin-left: -2px; background: #ffffff; box-shadow: 0 0 6px #fff; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: center; }
+  button, select {
+    font: inherit; padding: 10px 18px; border-radius: 8px; border: none; cursor: pointer;
+  }
+  button.primary { background: #f5a623; color: #1b1b1b; font-weight: bold; }
+  button.primary:hover { background: #ffbb45; }
+  button.secondary { background: #3d5a80; color: #fff; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  select { background: #e2e8f0; color: #1b1b1b; }
+  .message { margin-top: 12px; min-height: 48px; padding: 10px 14px; border-radius: 8px; background: rgba(255,255,255,0.08); font-size: 1.05em; }
+  .panel { background: #0e1f38; border-radius: 12px; padding: 16px; box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
+  .panel h2 { margin: 0 0 10px; font-size: 1.15em; color: #ffd27a; }
+  .stat { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #22385a; }
+  .stat b { color: #fff; }
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.95em; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid #22385a; }
+  td.marks { font-family: Consolas, monospace; letter-spacing: 2px; }
+  .o { color: #4ade80; } .x { color: #f87171; } .p { color: #cbd5e1; }
+  .how { font-size: 0.92em; line-height: 1.5; color: #cbd5e1; }
+  .how kbd { background: #e2e8f0; color: #111; border-radius: 4px; padding: 0 5px; }
+  .scroll { max-height: 220px; overflow-y: auto; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } header nav a { margin: 0 14px 0 0; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Vault <span>Master</span></h1>
+  <nav>
+    <a href="scratch.html">Pole Vault Page</a>
+    <a href="index.html">Home</a>
+    <a href="resume.html">R&eacute;sum&eacute;</a>
+  </nav>
+</header>
+
+<div class="wrap">
+  <div class="stage">
+    <canvas id="game" width="900" height="440" aria-label="Pole vault game area"></canvas>
+    <div class="meter-row">
+      <div class="meter-label" id="meterLabel">SPEED</div>
+      <div class="meter" id="meter">
+        <div class="zone" id="zone"></div>
+        <div class="needle" id="needle" style="left:0%"></div>
+      </div>
+    </div>
+    <div class="controls">
+      <label for="difficulty">Level:</label>
+      <select id="difficulty">
+        <option value="rookie">Rookie</option>
+        <option value="college" selected>Collegiate</option>
+        <option value="elite">Elite</option>
+      </select>
+      <button class="primary" id="startBtn">Start Competition</button>
+      <button class="secondary" id="actionBtn" disabled>Go! (Space)</button>
+      <button class="secondary" id="passBtn" disabled title="Skip this height (only before your first attempt at it)">Pass Height</button>
+    </div>
+    <div class="message" id="message">Pick a level and press <b>Start Competition</b>.</div>
+  </div>
+
+  <div>
+    <div class="panel">
+      <h2>Scoreboard</h2>
+      <div class="stat"><span>Bar height</span><b id="barStat">-</b></div>
+      <div class="stat"><span>Attempt</span><b id="attemptStat">-</b></div>
+      <div class="stat"><span>Best clearance</span><b id="clearStat">-</b></div>
+      <div class="stat"><span>Personal best (<span id="pbLevel">Collegiate</span>)</span><b id="pbStat">-</b></div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Height</th><th>Result</th></tr></thead>
+          <tbody id="sheet"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel how" style="margin-top:18px">
+      <h2>How to play</h2>
+      <p>1. <b>Speed:</b> press <kbd>Space</kbd> (or tap) when the needle is in the green to lock in a fast approach.</p>
+      <p>2. <b>Plant:</b> press again when the needle is inside the gold box to time your plant.</p>
+      <p>Faster runs and cleaner plants send you higher. The meters speed up each time you clear a height. Like a real meet, you get <b>three attempts</b> at each height. Three misses in a row at one height ends your competition. You can pass a height before trying it.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var LEVELS = {
+    rookie:  { name: "Rookie",     start: 3.50, step: 0.10, speed: 0.75, plantWidth: 16 },
+    college: { name: "Collegiate", start: 4.20, step: 0.10, speed: 1.10, plantWidth: 10 },
+    elite:   { name: "Elite",      start: 5.00, step: 0.10, speed: 1.55, plantWidth: 6 }
+  };
+
+  var canvas = document.getElementById("game");
+  var ctx = canvas.getContext("2d");
+  var W = canvas.width, H = canvas.height;
+  var GROUND = 400, SCALE = 52, BOX_X = 600, BAR_X = 680, MAT_X = 650, MAT_W = 220;
+
+  var el = function (id) { return document.getElementById(id); };
+  var needle = el("needle"), zone = el("zone"), meterLabel = el("meterLabel");
+  var msg = el("message"), startBtn = el("startBtn"), actionBtn = el("actionBtn"), passBtn = el("passBtn");
+  var diffSel = el("difficulty");
+
+  var game = null;          // competition state
+  var phase = "idle";       // idle | speed | plant | anim | over
+  var needlePos = 0, needleDir = 1, lastTime = 0;
+  var plantCenter = 50;
+  var anim = null;          // current vault animation
+  var confetti = [];
+
+  function fmt(m) { return m.toFixed(2) + " m"; }
+  function pbKey(level) { return "vaultmaster_pb_" + level; }
+  function getPB(level) {
+    try { var v = parseFloat(localStorage.getItem(pbKey(level))); return isNaN(v) ? null : v; } catch (e) { return null; }
+  }
+  function setPB(level, v) { try { localStorage.setItem(pbKey(level), String(v)); } catch (e) {} }
+
+  function updateBoard() {
+    var lvl = diffSel.value;
+    el("pbLevel").textContent = LEVELS[lvl].name;
+    var pb = getPB(lvl);
+    el("pbStat").textContent = pb ? fmt(pb) : "-";
+    if (!game) { el("barStat").textContent = "-"; el("attemptStat").textContent = "-"; el("clearStat").textContent = "-"; return; }
+    el("barStat").textContent = fmt(game.bar);
+    el("attemptStat").textContent = phase === "over" ? "-" : (game.misses + 1) + " of 3";
+    el("clearStat").textContent = game.best ? fmt(game.best) : "-";
+    var rows = "";
+    game.sheet.forEach(function (r) {
+      var marks = r.marks.split("").map(function (c) {
+        return '<span class="' + (c === "O" ? "o" : c === "X" ? "x" : "p") + '">' + c + "</span>";
+      }).join("");
+      rows += "<tr><td>" + fmt(r.h) + '</td><td class="marks">' + (marks || "&middot;") + "</td></tr>";
+    });
+    el("sheet").innerHTML = rows;
+  }
+
+  function currentRow() {
+    var last = game.sheet[game.sheet.length - 1];
+    if (!last || Math.abs(last.h - game.bar) > 0.001) { last = { h: game.bar, marks: "" }; game.sheet.push(last); }
+    return last;
+  }
+
+  function startCompetition() {
+    var lvl = diffSel.value;
+    game = { level: lvl, cfg: LEVELS[lvl], bar: LEVELS[lvl].start, misses: 0, best: 0, sheet: [] };
+    currentRow();
+    confetti = [];
+    startBtn.textContent = "Restart";
+    beginAttempt();
+  }
+
+  function beginAttempt() {
+    phase = "speed";
+    anim = null;
+    needlePos = 0; needleDir = 1;
+    meterLabel.textContent = "SPEED";
+    zone.style.left = "82%"; zone.style.width = "18%";
+    zone.style.background = "linear-gradient(90deg, #22c55e, #4ade80)";
+    actionBtn.disabled = false;
+    passBtn.disabled = game.misses !== 0;
+    msg.innerHTML = "Bar at <b>" + fmt(game.bar) + "</b>, attempt " + (game.misses + 1) + ". Press <b>Space</b> or tap to lock your <b>approach speed</b>.";
+    updateBoard();
+  }
+
+  function lockSpeed() {
+    game.speedPct = needlePos;
+    phase = "plant";
+    needlePos = 0; needleDir = 1;
+    var w = game.cfg.plantWidth;
+    plantCenter = 25 + Math.random() * 50;
+    meterLabel.textContent = "PLANT";
+    zone.style.left = (plantCenter - w / 2) + "%"; zone.style.width = w + "%";
+    zone.style.background = "linear-gradient(90deg, #f59e0b, #fcd34d)";
+    passBtn.disabled = true;
+    msg.innerHTML = "Speed locked at <b>" + Math.round(game.speedPct) + "%</b>. Now time your <b>plant</b>: hit the gold box!";
+  }
+
+  function lockPlant() {
+    var w = game.cfg.plantWidth / 2;
+    var off = Math.abs(needlePos - plantCenter);
+    var acc = off <= w ? 1 : Math.max(0, 1 - (off - w) / (w * 2.5));
+    var speed = game.speedPct / 100;
+    var jitter = (Math.random() - 0.5) * 0.12;
+    var height = 3.0 + 2.1 * Math.pow(speed, 1.4) + 1.5 * acc + jitter;
+    height = Math.max(2.2, Math.round(height * 100) / 100);
+    var cleared = height >= game.bar;
+    var early = needlePos < plantCenter;
+    var tip;
+    if (speed < 0.6) tip = "Your approach was slow. Look for the green zone.";
+    else if (acc < 0.5) tip = "Your plant was " + (early ? "early" : "late") + ". Aim for the gold box.";
+    else if (acc < 1) tip = "Close plant, just a little " + (early ? "early" : "late") + ".";
+    else tip = speed > 0.85 ? "Fast run and a perfect plant!" : "Perfect plant!";
+    phase = "anim";
+    actionBtn.disabled = true;
+    anim = { t: 0, speed: speed, peak: height, cleared: cleared, tip: tip, runTime: 1.5 - 0.6 * speed, vaultTime: 1.7, barDrop: 0 };
+    msg.innerHTML = "Up you go...";
+  }
+
+  function finishAttempt() {
+    var a = anim, row = currentRow();
+    if (a.cleared) {
+      row.marks += "O";
+      game.best = game.bar;
+      var pb = getPB(game.level);
+      var newPB = !pb || game.bar > pb + 0.0001;
+      if (newPB) setPB(game.level, game.bar);
+      spawnConfetti();
+      msg.innerHTML = '<span class="o"><b>Cleared ' + fmt(game.bar) + "!</b></span> You reached " + fmt(a.peak) + ". " + a.tip + (newPB ? " <b>New personal best!</b>" : "");
+      game.bar = Math.round((game.bar + game.cfg.step) * 100) / 100;
+      game.misses = 0;
+      currentRow();
+      setTimeout(function () { if (phase === "anim") beginAttempt(); }, 1800);
+    } else {
+      row.marks += "X";
+      game.misses += 1;
+      if (game.misses >= 3) {
+        phase = "over";
+        actionBtn.disabled = true; passBtn.disabled = true;
+        msg.innerHTML = '<span class="x"><b>Three misses. Competition over.</b></span> ' +
+          (game.best ? "Your best clearance was <b>" + fmt(game.best) + "</b>." : "No height cleared this time.") +
+          " Press <b>Restart</b> to try again.";
+        updateBoard();
+        return;
+      }
+      msg.innerHTML = '<span class="x"><b>Miss.</b></span> You reached ' + fmt(a.peak) + ". " + a.tip;
+      setTimeout(function () { if (phase === "anim") beginAttempt(); }, 1800);
+    }
+    updateBoard();
+  }
+
+  function passHeight() {
+    if (!game || game.misses !== 0 || phase !== "speed") return;
+    var row = currentRow();
+    row.marks = "-";
+    game.bar = Math.round((game.bar + game.cfg.step) * 100) / 100;
+    currentRow();
+    beginAttempt();
+  }
+
+  function action() {
+    if (phase === "speed") lockSpeed();
+    else if (phase === "plant") lockPlant();
+    else if (phase === "idle" || phase === "over") startCompetition();
+  }
+
+  function spawnConfetti() {
+    var colors = ["#f5a623", "#4ade80", "#60a5fa", "#f472b6", "#ffffff"];
+    for (var i = 0; i < 70; i++) {
+      confetti.push({ x: BAR_X, y: GROUND - game.bar * SCALE, vx: (Math.random() - 0.5) * 320, vy: -Math.random() * 280 - 60,
+        life: 1.6, c: colors[i % colors.length] });
+    }
+  }
+
+  // ---------- drawing ----------
+  function drawScene(barHeight, barDrop) {
+    var sky = ctx.createLinearGradient(0, 0, 0, GROUND);
+    sky.addColorStop(0, "#6aa7e0"); sky.addColorStop(1, "#cfe6f7");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    // stands
+    ctx.fillStyle = "#5b6b82"; ctx.fillRect(0, GROUND - 120, W, 40);
+    for (var i = 0; i < 60; i++) {
+      ctx.fillStyle = ["#e11d48", "#f5a623", "#2563eb", "#f8fafc"][i % 4];
+      ctx.beginPath(); ctx.arc(10 + i * 15, GROUND - 108 + (i % 3) * 8, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    // infield + runway
+    ctx.fillStyle = "#3f8f4a"; ctx.fillRect(0, GROUND - 80, W, 80);
+    ctx.fillStyle = "#b5462f"; ctx.fillRect(0, GROUND - 6, W, 46);
+    ctx.fillStyle = "rgba(255,255,255,0.6)";
+    for (var m = 0; m < BOX_X; m += 60) ctx.fillRect(m, GROUND + 4, 30, 2);
+    // height ruler
+    ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.font = "12px Arial"; ctx.textAlign = "right";
+    for (var hm = 1; hm <= 7; hm++) {
+      var y = GROUND - hm * SCALE;
+      ctx.fillRect(878, y, 14, 1);
+      ctx.fillText(hm + " m", 874, y + 4);
+    }
+    // box
+    ctx.fillStyle = "#333"; ctx.fillRect(BOX_X - 14, GROUND - 2, 24, 8);
+    // mat
+    ctx.fillStyle = "#1d4ed8"; ctx.fillRect(MAT_X, GROUND - 38, MAT_W, 38);
+    ctx.fillStyle = "#2563eb"; ctx.fillRect(MAT_X, GROUND - 38, MAT_W, 8);
+    // uprights
+    ctx.fillStyle = "#e5e7eb";
+    ctx.fillRect(BAR_X - 30, GROUND - 6.8 * SCALE, 5, 6.8 * SCALE);
+    ctx.fillRect(BAR_X + 25, GROUND - 6.8 * SCALE, 5, 6.8 * SCALE);
+    // bar
+    var by = GROUND - barHeight * SCALE + barDrop;
+    ctx.save();
+    ctx.translate(BAR_X, Math.min(by, GROUND - 40));
+    ctx.rotate(barDrop > 0 ? Math.min(barDrop / 300, 0.35) : 0);
+    ctx.fillStyle = "#facc15"; ctx.fillRect(-32, -3, 64, 6);
+    ctx.fillStyle = "#111";
+    for (var s = -32; s < 32; s += 16) ctx.fillRect(s, -3, 8, 6);
+    ctx.restore();
+    // bar label
+    ctx.textAlign = "left"; ctx.fillStyle = "#0b2545"; ctx.font = "bold 16px Arial";
+    ctx.fillText("Bar: " + fmt(barHeight), BAR_X + 40, GROUND - barHeight * SCALE + 5);
+  }
+
+  function drawVaulter(x, hipY, angle, poleFrom, poleBend, poleState) {
+    // pole
+    ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 4; ctx.lineCap = "round";
+    if (poleState) {
+      ctx.beginPath();
+      ctx.moveTo(poleState.x1, poleState.y1);
+      ctx.quadraticCurveTo(poleState.cx, poleState.cy, poleState.x2, poleState.y2);
+      ctx.stroke();
+    }
+    // body
+    ctx.save();
+    ctx.translate(x, hipY);
+    ctx.rotate(angle);
+    ctx.strokeStyle = "#0b2545"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -30); ctx.stroke();        // torso
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-8, 24); ctx.moveTo(0, 0); ctx.lineTo(8, 24); ctx.stroke(); // legs
+    ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(12, -40); ctx.moveTo(0, -26); ctx.lineTo(-10, -38); ctx.stroke(); // arms
+    ctx.fillStyle = "#f5a623"; ctx.beginPath(); ctx.arc(0, -40, 8, 0, Math.PI * 2); ctx.fill();   // head
+    ctx.restore();
+  }
+
+  function render(dt) {
+    var barH = game ? game.bar : 4.0;
+    var drop = anim ? anim.barDrop : 0;
+    drawScene(barH, drop);
+
+    if (anim) {
+      var a = anim;
+      a.t += dt;
+      var startX = 40, plantX = BOX_X - 10;
+      if (a.t < a.runTime) {
+        var p = a.t / a.runTime;
+        var x = startX + (plantX - startX) * (p * p * 0.4 + p * 0.6);
+        var bob = Math.sin(a.t * 22) * 3;
+        drawVaulter(x, GROUND - 30 + bob, 0.15, null, 0,
+          { x1: x - 20, y1: GROUND - 70, cx: x + 40, cy: GROUND - 70, x2: x + 95, y2: GROUND - 45 });
+      } else {
+        var u = Math.min(1, (a.t - a.runTime) / a.vaultTime);
+        var peakU = 0.38;
+        var vx = plantX + (MAT_X + 150 - plantX) * u;
+        var h;
+        if (u < peakU) h = 0.6 + (a.peak - 0.6) * Math.sin((u / peakU) * Math.PI / 2);
+        else h = a.peak - (a.peak - 1.1) * Math.pow((u - peakU) / (1 - peakU), 2);
+        var hipY = GROUND - h * SCALE;
+        var ang = u < peakU ? (u / peakU) * Math.PI : Math.PI + ((u - peakU) / (1 - peakU)) * 0.5 * Math.PI;
+        var pole;
+        if (u < peakU) {
+          var bend = Math.sin((u / peakU) * Math.PI) * 60 * a.speed;
+          pole = { x1: BOX_X, y1: GROUND, cx: (BOX_X + vx) / 2 - bend, cy: (GROUND + hipY) / 2, x2: vx, y2: hipY - 20 };
+        } else {
+          var fall = Math.min(1, (u - peakU) / (1 - peakU) * 1.6);
+          var len = Math.min(a.peak * SCALE + 20, 360);
+          var theta = -Math.PI / 2 - fall * 1.2;
+          pole = { x1: BOX_X, y1: GROUND, cx: BOX_X + Math.cos(theta) * len / 2, cy: GROUND + Math.sin(theta) * len / 2,
+                   x2: BOX_X + Math.cos(theta) * len, y2: GROUND + Math.sin(theta) * len };
+        }
+        if (!a.cleared && u > peakU * 0.95) a.barDrop = Math.min(a.barDrop + dt * 420, (game.bar * SCALE) - 40);
+        drawVaulter(vx, hipY, ang, null, 0, pole);
+        if (u >= 1 && !a.done) { a.done = true; finishAttempt(); }
+        if (a.done) {
+          ctx.fillStyle = a.cleared ? "#16a34a" : "#dc2626";
+          ctx.font = "bold 40px Arial"; ctx.textAlign = "center";
+          ctx.fillText(a.cleared ? "CLEARED!" : "MISS", W / 2 - 80, 80);
+          ctx.font = "bold 20px Arial"; ctx.fillStyle = "#0b2545";
+          ctx.fillText("Jumped " + fmt(a.peak), W / 2 - 80, 110);
+        }
+      }
+    } else {
+      drawVaulter(40, GROUND - 30, 0, null, 0, { x1: 20, y1: GROUND - 70, cx: 80, cy: GROUND - 72, x2: 135, y2: GROUND - 50 });
+      if (phase === "idle") {
+        ctx.fillStyle = "rgba(11,37,69,0.75)"; ctx.fillRect(W / 2 - 230, 120, 400, 90);
+        ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "bold 26px Arial";
+        ctx.fillText("VAULT MASTER", W / 2 - 30, 158);
+        ctx.font = "16px Arial"; ctx.fillText("Press Start Competition to begin", W / 2 - 30, 188);
+      }
+    }
+
+    // confetti
+    for (var i = confetti.length - 1; i >= 0; i--) {
+      var c = confetti[i];
+      c.life -= dt; c.vy += 420 * dt; c.x += c.vx * dt; c.y += c.vy * dt;
+      if (c.life <= 0) { confetti.splice(i, 1); continue; }
+      ctx.fillStyle = c.c; ctx.fillRect(c.x, c.y, 5, 5);
+    }
+  }
+
+  function loop(ts) {
+    var dt = lastTime ? Math.min(0.05, (ts - lastTime) / 1000) : 0;
+    lastTime = ts;
+    if ((phase === "speed" || phase === "plant") && game) {
+      var pressure = 1 + 0.05 * game.sheet.filter(function (r) { return r.marks.indexOf("O") >= 0; }).length;  // needle speeds up as the bar rises
+      var rate = 100 * game.cfg.speed * pressure * (phase === "plant" ? 1.25 : 1);
+      needlePos += needleDir * rate * dt;
+      if (needlePos >= 100) { needlePos = 100; needleDir = -1; }
+      if (needlePos <= 0) { needlePos = 0; needleDir = 1; }
+      needle.style.left = needlePos + "%";
+    }
+    render(dt);
+    requestAnimationFrame(loop);
+  }
+
+  startBtn.addEventListener("click", function () { startCompetition(); startBtn.blur(); });
+  actionBtn.addEventListener("click", function () { action(); });
+  passBtn.addEventListener("click", function () { passHeight(); });
+  canvas.addEventListener("click", function () { if (phase !== "anim") action(); });
+  diffSel.addEventListener("change", function () { game = null; phase = "idle"; anim = null; startBtn.textContent = "Start Competition";
+    actionBtn.disabled = true; passBtn.disabled = true; msg.innerHTML = "Level set to <b>" + LEVELS[diffSel.value].name + "</b>. Press <b>Start Competition</b>."; updateBoard(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.code === "Space" || e.key === " ") {
+      if (document.activeElement === diffSel) return;
+      e.preventDefault();
+      if (document.activeElement && document.activeElement.tagName === "BUTTON") document.activeElement.blur();
+      if (phase !== "anim") action();
+    }
+  });
+
+  updateBoard();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

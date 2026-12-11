@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zach's Pole Vault Page</title>
+  <!-- My own stylesheet, written from scratch (no Bootstrap on this page) -->
+  <link rel="stylesheet" href="scratch.css">
+  <link rel="icon" type="image/x-icon" href="assets/img/favicon.ico">
+</head>
+<body>
+  <!-- Div 1: sticky navigation bar -->
+  <div id="top" class="topbar">
+    <div class="site-title">Zach's Pole Vault Page</div>
+    <div class="nav">
+      <a href="index.html">Home</a>
+      <a href="resume.html">R&eacute;sum&eacute;</a>
+      <a href="vaultgame.html">Web App: Vault Game</a>
+      <a href="#tableau">Jump to Tableau</a>
+    </div>
+  </div>
+
+  <!-- Div 2: hero banner -->
+  <div class="hero">
+    <h1>Pole Vault</h1>
+    <p>Sprint, plant, swing, and fly. I'm a national champion pole vaulter, and this page covers how a vault works.</p>
+  </div>
+
+  <!-- Div 3: main content area with a sidebar -->
+  <div class="wrapper">
+    <div class="sidebar">
+      <h3>On this page</h3>
+      <ul>
+        <li><a href="#what">What is pole vault?</a></li>
+        <li><a href="#phases">Phases of a vault</a></li>
+        <li><a href="#video">Video</a></li>
+        <li><a href="#tableau">Olympic medals (Tableau)</a></li>
+        <li><a href="vaultgame.html">Play my vault game</a></li>
+      </ul>
+    </div>
+
+    <div class="main">
+      <div id="what" class="section">
+        <h2>What is pole vault?</h2>
+        <img class="float-right" src="images/duplantis-flip.jpg" alt="A pole vaulter clearing the bar">
+        <p>In pole vault, you sprint down a runway carrying a long <span class="highlight">flexible pole</span>, plant it into a metal box, and use the bend of the pole to launch yourself over a bar. Poles are usually made of fiberglass or carbon fiber.</p>
+        <p>Each height gets <strong>three attempts</strong>. Miss all three and you're out, so the vaulter who clears the highest bar wins.</p>
+        <div class="clear"></div>
+      </div>
+
+      <div id="phases" class="section">
+        <h2>Phases of a vault</h2>
+        <!-- An unordered list nested inside an ordered list -->
+        <ol>
+          <li>Approach
+            <ul>
+              <li>Carry the pole high and run with good posture</li>
+              <li>Build speed all the way to the box</li>
+            </ul>
+          </li>
+          <li>Plant and takeoff
+            <ul>
+              <li>Raise the pole tip and drop it into the box</li>
+              <li>Jump up and forward off the takeoff foot</li>
+            </ul>
+          </li>
+          <li>Swing and invert
+            <ul>
+              <li>Swing the legs up while the pole bends</li>
+              <li>Get upside down as the pole straightens</li>
+            </ul>
+          </li>
+          <li>Turn and fly-away
+            <ul>
+              <li>Turn to face the bar and push off the pole</li>
+              <li>Clear the bar and land on the mat</li>
+            </ul>
+          </li>
+        </ol>
+        <img class="diagram" src="images/home-photo.png" alt="Diagram of the pole vault phases: approach, plant, takeoff, swing up, turn, and fly-away">
+      </div>
+
+      <div id="video" class="section">
+        <h2>Video: how to pole vault</h2>
+        <p>Sam Kendricks explains pole vault technique in this Diamond League masterclass.</p>
+        <div class="video-box">
+          <iframe src="https://www.youtube.com/embed/kfqZ5ZcXNQ0" title="Event Masterclass: How to pole vault with Sam Kendricks" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+      </div>
+
+      <div id="tableau" class="section">
+        <h2>Paris 2024 Olympic Medals (live Tableau)</h2>
+        <p>This interactive Tableau Public dashboard shows medals from the Paris 2024 Olympics. Use the filter to choose a sport (try Athletics, which includes pole vault) and hover over the map for details.</p>
+        <div class="tableau-box">
+          <iframe src="https://public.tableau.com/views/Viz3_Paris2024OlympicMedals/Paris2024OlympicMedals?:showVizHome=no&amp;:embed=true&amp;:tabs=no&amp;:toolbar=yes" title="Paris 2024 Olympic Medals - interactive Tableau Public dashboard" allowfullscreen></iframe>
+        </div>
+        <p class="credit">Visualization by Yuriko Nagao on <a href="https://public.tableau.com/app/profile/yuriko.nagao/viz/Viz3_Paris2024OlympicMedals/Paris2024OlympicMedals" target="_blank" rel="noopener">Tableau Public</a>.</p>
+      </div>
+
+      <div class="section game-callout">
+        <h2>Try my web app</h2>
+        <p>I built a pole vault timing game. Time your run and your plant, then see how high you can go.</p>
+        <a class="button" href="vaultgame.html">Play Vault Master</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p><a href="#top">Back to top</a> &middot; <a href="index.html">Home</a> &middot; <a href="resume.html">R&eacute;sum&eacute;</a> &middot; <a href="vaultgame.html">Vault Game</a></p>
+  </div>
+</body>
+</html>

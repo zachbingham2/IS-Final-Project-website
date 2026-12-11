@@ -1,0 +1,215 @@
+/* scratch.css - written from scratch for my pole vault page (no Bootstrap) */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: #eef3f8;            /* custom background color */
+  color: #1f2a37;                       /* font color */
+  font-family: Georgia, "Times New Roman", serif;   /* font family */
+  line-height: 1.6;
+}
+
+h1, h2, h3, .site-title {
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  color: #0b3d6e;
+}
+
+a {
+  color: #0b5cad;
+}
+
+/* Div 1: sticky top bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background-color: #0b3d6e;
+}
+
+.topbar .site-title {
+  color: #ffffff;
+  font-size: 1.3em;
+  font-weight: bold;
+}
+
+.nav a {
+  color: #ffffff;
+  text-decoration: none;
+  margin-left: 18px;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+}
+
+.nav a:hover {
+  text-decoration: underline;
+}
+
+/* Div 2: hero banner with a background image */
+.hero {
+  position: relative;
+  padding: 90px 24px;
+  text-align: center;
+  background-image: linear-gradient(rgba(11, 61, 110, 0.65), rgba(11, 61, 110, 0.65)), url("images/vault-photo.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+.hero h1 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 3em;
+  letter-spacing: 3px;
+}
+
+.hero p {
+  color: #f1f5f9;
+  font-size: 1.2em;
+  max-width: 640px;
+  margin: 10px auto 0;
+}
+
+/* Div 3: content wrapper with a sidebar */
+.wrapper {
+  display: flex;
+  gap: 28px;
+  max-width: 1150px;
+  margin: 30px auto;
+  padding: 0 20px;
+  align-items: flex-start;
+}
+
+.sidebar {
+  position: sticky;
+  top: 80px;
+  width: 220px;
+  flex-shrink: 0;
+  background-color: #ffffff;
+  border-left: 5px solid #f5a623;
+  padding: 14px 18px;
+  border-radius: 8px;
+}
+
+.sidebar ul {
+  padding-left: 18px;
+  margin: 0;
+}
+
+.main {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.section {
+  background-color: #ffffff;
+  padding: 22px 28px;
+  margin-bottom: 26px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.highlight {
+  background-color: #fff1c9;
+  padding: 0 4px;
+}
+
+.float-right {
+  float: right;
+  width: 220px;
+  margin: 0 0 12px 20px;
+  border-radius: 8px;
+}
+
+.clear {
+  clear: both;
+}
+
+.diagram {
+  display: block;
+  max-width: 100%;
+  margin: 16px auto 0;
+  border-radius: 8px;
+}
+
+ol > li {
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+ol ul li {
+  font-weight: normal;
+}
+
+/* Responsive 16:9 boxes for the video and Tableau embeds */
+.video-box {
+  position: relative;
+  padding-bottom: 56.25%;
+  height: 0;
+}
+
+.video-box iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+}
+
+.tableau-box iframe {
+  width: 100%;
+  height: 720px;
+  border: 1px solid #d0d7e2;
+  border-radius: 8px;
+}
+
+.credit {
+  font-size: 0.9em;
+  color: #4b5563;
+}
+
+.game-callout {
+  text-align: center;
+  border-top: 5px solid #f5a623;
+}
+
+.button {
+  display: inline-block;
+  padding: 10px 24px;
+  background-color: #0b3d6e;
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 6px;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+}
+
+.button:hover {
+  background-color: #0b5cad;
+}
+
+.footer {
+  text-align: center;
+  padding: 18px;
+  background-color: #0b3d6e;
+  color: #ffffff;
+}
+
+.footer a {
+  color: #ffd27a;
+}
+
+/* Phones: stack the sidebar above the content */
+@media (max-width: 760px) {
+  .wrapper { flex-direction: column; }
+  .sidebar { position: relative; top: 0; width: auto; }
+  .float-right { float: none; display: block; width: 100%; max-width: 320px; margin: 0 auto 12px; }
+  .nav a { margin: 0 14px 0 0; }
+  .tableau-box iframe { height: 600px; }
+  .hero { padding: 60px 18px; }
+}
